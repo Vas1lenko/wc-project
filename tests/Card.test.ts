@@ -1,0 +1,61 @@
+import { expect, test } from '@playwright/test'
+
+const path = '/iframe.html?args=&globals=&id=components-card--card-default'
+
+test.beforeEach(async ({ page }) => {
+  await page.goto(path)
+})
+
+test('компонент определён', async ({ page }) => {
+  const componentElement = page.locator('card-component')
+  expect(componentElement).toBeDefined()
+})
+
+test('карточка содержит заголовок h3', async ({ page }) => {
+  const titleElement = page.locator('h3')
+  await expect(titleElement).toBeVisible()
+})
+
+test('карточка содержит заголовок с текстом Food', async ({ page }) => {
+  const titleElementText = await page.locator('h3').innerText()
+  expect(titleElementText).toBe('Food')
+})
+
+test('карточка содержит параграф с текстом Lorem...', async ({ page }) => {
+  const card = page.locator('card-component');
+  const paragraph = card.locator('[slot="content"]');
+  await expect(paragraph).toBeVisible();
+  await expect(paragraph).toContainText('Lorem ipsum');
+})
+
+
+test('карточка содержит ссылку с текстом Read и ссылкой на ya.ru', async ({ page }) => {
+  const card = page.locator('card-component');
+  const link = card.locator('[slot="ui"]');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveText('Read');
+  await expect(link).toHaveAttribute('href', 'https://ya.ru');
+})
+
+test('в слот image подставлено изображение', async ({ page }) => {
+  const cardComponent = page.locator('card-component')
+  const imageElement = cardComponent.locator('img[slot="image"]')
+  await expect(imageElement).toBeVisible()
+  await expect(imageElement).toHaveAttribute('src')
+});
+
+
+test('в слот title подставлен заголовок', async ({ page }) => {
+  const card = page.locator('card-component');
+  await expect(card.locator('h3[slot="title"]')).toBeVisible();
+});
+
+test('в слот content подставлен параграф', async ({ page }) => {
+  const card = page.locator('card-component');
+  await expect(card.locator('p[slot="content"]')).toBeVisible();
+});
+
+test('в слот ui подставлена ссылка', async ({ page }) => {
+  const card = page.locator('card-component');
+  await expect(card.locator('a[slot="ui"]')).toBeVisible();
+});
